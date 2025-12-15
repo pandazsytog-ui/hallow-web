@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hallow's Website</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="../logo.png" type="image/png">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#shop">Shop</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+        <button id="cart-button">Cart (0)</button>
+    </header>
+
+    <section id="hero">
+        <h1>Welcome to Hallow's Website</h1>
+        <p>EN LA CIMA DEL MUNDO.</p>
+        <button class="cta-button">BEGIN!</button>
+    </section>
+
+    <section id="about">
+        <h2>About Us</h2>
+        <p>Hallow isnt just about the reputation we hold, Its about the service we render to our customers and the feedback we recieve.</p>
+    </section>
+
+    <section id="services">
+        <h2>Our Services</h2>
+        <div class="service">
+            <h3>Service 1</h3>
+            <p>To provide every need our customer desires.</p>
+        </div>
+        <div class="service">
+            <h3>Service 2</h3>
+            <p>To ensure quality to our customers</p>
+        </div>
+    </section>
+
+    <section id="shop">
+        <h2>Shop Now</h2>
+        <div class="shop-items">
+            <div class="shop-item">
+                <img src="../item1.jpg" alt="Item 1">
+                <h3>Item 1</h3>
+                <p>₦26,000</p>
+                <button class="add-to-cart" data-item="Item 1" data-price="26000">Add to Cart</button>
+            </div>
+            <div class="shop-item">
+                <img src="../item2.jpg" alt="Item 2">
+                <h3>Item 2</h3>
+                <p>₦30,000</p>
+                <button class="add-to-cart" data-item="Item 2" data-price="30000">Add to Cart</button>
+            </div>
+            <div class="shop-item">
+                <img src="../item3.jpg" alt="Item 3">
+                <h3>Item 3</h3>
+                <p>₦27,000</p>
+                <button class="add-to-cart" data-item="Item 3" data-price="27000">Add to Cart</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2>Contact Us</h2>
+        <form>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="message">Message:</label>
+            <textarea id="message" name="message" required></textarea>
+
+            <button type="submit">Send</button>
+        </form>
+        <div class="social-media">
+            <a href="#"><img src="../2227.jpg" alt="Instagram"></a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Hallow Website. All rights reserved.</p>
+    </footer>
+
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <section id="cart" style="display:none;">
+        <h2>Your Cart</h2>
+        <div class="cart-items">
+            <p>Your cart is empty.</p>
+        </div>
+        <div class="cart-total">
+            <h3>Total: ₦<span id="cart-total">0</span></h3>
+            <button id="checkout-button" disabled>Checkout</button>
+        </div>
+    </section>
+
+    <script>
+        const cart = [];
+        const cartItemsContainer = document.querySelector('.cart-items');
+        const cartTotalElement = document.getElementById('cart-total');
+        const checkoutButton = document.getElementById('checkout-button');
+        const cartButton = document.getElementById('cart-button');
+        const cartSection = document.getElementById('cart');
+
+        function formatNaira(n) {
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const itemName = this.getAttribute('data-item');
+                const itemPrice = parseInt(this.getAttribute('data-price'));
+
+                const existingItem = cart.find(item => item.name === itemName);
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ name: itemName, price: itemPrice, quantity: 1 });
+                }
+
+                updateCart();
+            });
+        });
+
+        function updateCart() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+
+            cart.forEach((item, idx) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                const cartItem = document.createElement('div');
+                cartItem.classList.add('cart-item');
+                cartItem.innerHTML = `
+                    <p>${item.name} - ₦${formatNaira(item.price)} x ${item.quantity} = ₦${formatNaira(itemTotal)}</p>
+                    <div class="cart-controls">
+                      <button class="cart-decrease" data-idx="${idx}">-</button>
+                      <button class="cart-increase" data-idx="${idx}">+</button>
+                      <button class="cart-remove" data-idx="${idx}">Remove</button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(cartItem);
+            });
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = '<p>Your cart is empty.</p>';
+                checkoutButton.disabled = true;
+            } else {
+                checkoutButton.disabled = false;
+            }
+
+            cartTotalElement.textContent = total;
+            cartButton.textContent = `Cart (${cart.reduce((s,i)=>s+i.quantity,0)})`;
+
+            // attach control handlers
+            document.querySelectorAll('.cart-increase').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.getAttribute('data-idx'));
+                    cart[i].quantity += 1;
+                    updateCart();
+                });
+            });
+            document.querySelectorAll('.cart-decrease').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.getAttribute('data-idx'));
+                    if (cart[i].quantity > 1) cart[i].quantity -= 1;
+                    else cart.splice(i,1);
+                    updateCart();
+                });
+            });
+            document.querySelectorAll('.cart-remove').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.getAttribute('data-idx'));
+                    cart.splice(i,1);
+                    updateCart();
+                });
+            });
+        }
+
+        cartButton.addEventListener('click', function() {
+            if (cartSection.style.display === 'none') {
+                cartSection.style.display = 'block';
+                cartSection.scrollIntoView({behavior:'smooth'});
+            } else {
+                cartSection.style.display = 'none';
+            }
+        });
+
+        checkoutButton.addEventListener('click', function() {
+            const total = parseInt(cartTotalElement.textContent);
+            if (total <= 0) return alert('Cart is empty');
+
+                let handler = PaystackPop.setup({
+                key: 'pk_test_3214b046fe418d9de0b7887a7629024defdff5ff', // Paystack public test key
+                email: 'customer@example.com',
+                amount: total * 100, // kobo
+                currency: 'NGN',
+                ref: 'Hallow_' + Math.floor((Math.random() * 1000000000) + 1),
+                metadata: {
+                    custom_fields: [
+                        { display_name: 'Items', variable_name: 'items', value: JSON.stringify(cart) }
+                    ]
+                },
+                callback: function(response) {
+                    alert('Payment successful. Transaction reference: ' + response.reference);
+                    // clear cart on success
+                    cart.length = 0;
+                    updateCart();
+                },
+                onClose: function() {
+                    alert('Transaction was not completed, window closed.');
+                }
+            });
+            handler.openIframe();
+        });
+    </script>
+</body>
+</html>
